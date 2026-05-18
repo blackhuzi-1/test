@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>景区旅搭 - 旅游景区服装搭配智能助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'PingFang SC', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9f0fa 100%);
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* 头部 */
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #2b5e3b, #1e7b4b, #2c7a4a);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-block;
+        }
+
+        .hero p {
+            color: #4a5b6e;
+            margin-top: 0.6rem;
+            font-weight: 500;
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.02);
+            padding: 1.8rem;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* 控制面板 */
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 2.5rem;
+            align-items: flex-end;
+        }
+
+        .control-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            color: #1e2f3e;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #cbdbe0;
+            background: white;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%23333" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            appearance: none;
+        }
+
+        select:focus, input:focus {
+            border-color: #2c9b6b;
+            box-shadow: 0 0 0 3px rgba(44, 155, 107, 0.2);
+        }
+
+        /* 天气滑块区域 */
+        .weather-slider-area {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .weather-value {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #2d5a3b;
+            font-weight: 500;
+        }
+
+        input[type="range"] {
+            padding: 0;
+            height: 6px;
+            background: #dfe6ed;
+            border-radius: 10px;
+            accent-color: #2c9b6b;
+        }
+
+        .btn-recommend {
+            background: linear-gradient(110deg, #2b6e4e, #1f8a5c);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 3rem;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 18px rgba(31, 138, 92, 0.3);
+            min-width: 140px;
+        }
+
+        .btn-recommend:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(110deg, #1f5a3f, #147a50);
+            box-shadow: 0 12px 22px rgba(31, 138, 92, 0.4);
+        }
+
+        /* 结果区 */
+        .result-area {
+            background: linear-gradient(120deg, #ffffff, #fefdf8);
+            border-radius: 1.8rem;
+            padding: 1.6rem 2rem;
+            margin-bottom: 2.5rem;
+            border-left: 8px solid #2c9b6b;
+            box-shadow: 0 12px 22px -10px rgba(0, 0, 0, 0.08);
+        }
+
+        .result-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1a4c35;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-title span {
+            background: #eef6f0;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #2a6e4b;
+        }
+
+        .outfit-suggestion {
+            margin-top: 1rem;
+            font-size: 1.2rem;
+            line-height: 1.45;
+            color: #1f2f3a;
+            background: #f9fbfd;
+            padding: 1.2rem;
+            border-radius: 1.5rem;
+            border: 1px solid #e2edf0;
+        }
+
+        .outfit-detail {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 1.5rem;
+            margin-top: 12px;
+            font-size: 1rem;
+            color: #2c5a48;
+        }
+
+        .badge-weather {
+            display: inline-block;
+            background: #d9f0e3;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+
+        /* 三个景点实例卡片 */
+        .spots-showcase {
+            margin-top: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #1d3e2c;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .spots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .spot-card {
+            background: white;
+            border-radius: 1.6rem;
+            overflow: hidden;
+            transition: 0.25s ease;
+            box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .spot-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .spot-img {
+            height: 160px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .spot-content {
+            padding: 1.2rem 1.2rem 1.5rem;
+        }
+
+        .spot-name {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #1a4c35;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .spot-loc {
+            font-size: 0.75rem;
+            color: #6c7a89;
+            margin: 6px 0 10px 0;
+        }
+
+        .spot-desc {
+            font-size: 0.9rem;
+            color: #2c3e44;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .quick-tag {
+            background: #f0f5ea;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #2a784e;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: none;
+            border-top: 1px solid #dce5ec;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            font-size: 0.8rem;
+            color: #5d6f7f;
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 1.2rem;
+            }
+            .control-panel {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .btn-recommend {
+                width: 100%;
+                text-align: center;
+            }
+            .result-area {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero">
+        <h1>🏔️ 衣游未尽 · 灵感衣橱</h1>
+        <p>根据目的地与天气，AI 实时生成穿搭指南 | 从容出发，与风景合拍</p>
+    </div>
+
+    <div class="card control-panel">
+        <div class="control-group">
+            <label>📍 旅行景点</label>
+            <select id="spotSelect">
+                <option value="张家界">🏞️ 张家界国家森林公园</option>
+                <option value="丽江古城">🏯 丽江古城</option>
+                <option value="青海湖">💧 青海湖 · 高原圣湖</option>
+                <!-- 另外为了展示，保持下拉框三个核心实例加补充 -->
+                <option value="九寨沟">🌲 九寨沟</option>
+                <option value="黄山">⛰️ 黄山风景区</option>
+                <option value="鼓浪屿">🌊 厦门鼓浪屿</option>
+            </select>
+        </div>
+        <div class="control-group">
+            <label>🌡️ 天气 / 体感温度滑块</label>
+            <div class="weather-slider-area">
+                <input type="range" id="tempSlider" min="-5" max="38" value="22" step="1">
+                <div class="weather-value">
+                    <span>❄️ 寒冷 (-5°C)</span>
+                    <span id="tempValueDisplay">22°C</span>
+                    <span>☀️ 炎热 (38°C)</span>
+                </div>
+            </div>
+        </div>
+        <div class="control-group">
+            <button class="btn-recommend" id="recommendBtn">✨ 智能推荐穿搭</button>
+        </div>
+    </div>
+
+    <!-- 推荐结果区 -->
+    <div class="result-area" id="resultArea">
+        <div class="result-title">
+            🧥 今日穿搭灵感
+            <span id="weatherTagIcon">🌤️ 舒适</span>
+        </div>
+        <div class="outfit-suggestion" id="outfitText">
+            选择景点并调整温度，点击推荐获取专属搭配 🌟
+        </div>
+        <div class="outfit-detail" id="extraDetail"></div>
+    </div>
+
+    <!-- 三个精选景点实例 + 简介 -->
+    <div class="spots-showcase">
+        <div class="section-title">
+            📸 热门景区实例 · 在地风格灵感
+        </div>
+        <div class="spots-grid">
+            <!-- 景点1 张家界 -->
+            <div class="spot-card">
+                <div class="spot-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.1), rgba(0,0,0,0.1)), url('https://picsum.photos/id/104/400/200'); background-size: cover;"></div>
+                <div class="spot-content">
+                    <div class="spot-name">张家界国家森林公园 <span class="quick-tag">🏞️ 山林徒步</span></div>
+                    <div class="spot-loc">📍 湖南 · 武陵源</div>
+                    <div class="spot-desc">石英砂岩峰林地貌，三千奇峰云雾缭绕。登山步道与高空玻璃桥，湿度较大，温差明显，建议透气运动装＋防风外套。</div>
+                </div>
+            </div>
+            <!-- 景点2 丽江古城 -->
+            <div class="spot-card">
+                <div class="spot-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.05), rgba(0,0,0,0.1)), url('https://picsum.photos/id/96/400/200'); background-size: cover;"></div>
+                <div class="spot-content">
+                    <div class="spot-name">丽江古城 <span class="quick-tag">🏯 人文漫游</span></div>
+                    <div class="spot-loc">📍 云南 · 大研古城</div>
+                    <div class="spot-desc">小桥流水，纳西风情，早晚温差大，日照强。民族风披肩+舒适平底鞋+防晒帽，轻松融入柔软时光。</div>
+                </div>
+            </div>
+            <!-- 景点3 青海湖 -->
+            <div class="spot-card">
+                <div class="spot-img" style="background-image: linear-gradient(0deg, rgba(0,0,0,0.05), rgba(0,0,0,0.1)), url('https://picsum.photos/id/29/400/200'); background-size: cover;"></div>
+                <div class="spot-content">
+                    <div class="spot-name">青海湖 <span class="quick-tag">💙 高原圣湖</span></div>
+                    <div class="spot-loc">📍 青海 · 海南州</div>
+                    <div class="spot-desc">海拔3200米，紫外线强，风力较大，即使夏季也需要保暖外套。建议叠穿法: 长袖+抓绒+冲锋衣，兼顾防风与出片。</div>
+                </div>
+            </div>
+        </div>
+        <p style="font-size: 0.75rem; text-align: right; margin-top: 12px; color: #6c7c8b;">✨ 点击上方下拉框可直接选择热门地，AI搭配会结合景点特色与温度</p>
+    </div>
+    <footer>💡 根据景区气候、活动强度与实时体感温度，搭配旅行穿搭。让旅途更自在，拍照更自信。</footer>
+</div>
+
+<script>
+    // ---------- 景点特色数据库 (简介及穿搭风格关键词) ----------
+    const spotDatabase = {
+        "张家界": {
+            fullName: "张家界国家森林公园",
+            features: "多雨雾，台阶攀爬，湿气重",
+            styleHint: "户外徒步+速干+防水",
+            vibe: "山野徒步风"
+        },
+        "丽江古城": {
+            fullName: "丽江古城",
+            features: "石板路，早晚温差大，紫外线强",
+            styleHint: "民族风+防晒披肩+舒适鞋",
+            vibe: "文艺度假风"
+        },
+        "青海湖": {
+            fullName: "青海湖",
+            features: "高原强风，昼夜温差极大，海拔高",
+            styleHint: "三明治叠穿，防风保暖，亮色围巾",
+            vibe: "高原户外风"
+        },
+        "九寨沟": {
+            fullName: "九寨沟",
+            features: "水质清透，栈道步行，秋季彩林",
+            styleHint: "色彩轻快外套，防滑运动鞋",
+            vibe: "森系清新风"
+        },
+        "黄山": {
+            fullName: "黄山风景区",
+            features: "山路险峻，看日出需保暖",
+            styleHint: "冲锋衣+登山杖适配，轻便羽绒",
+            vibe: "山岳探险风"
+        },
+        "鼓浪屿": {
+            fullName: "厦门鼓浪屿",
+            features: "海岛步道，海风潮湿，文艺打卡",
+            styleHint: "棉麻连衣裙+草帽+薄开衫",
+            vibe: "海岛复古风"
+        }
+    };
+
+    // 获取DOM元素
+    const spotSelect = document.getElementById('spotSelect');
+    const tempSlider = document.getElementById('tempSlider');
+    const tempValueDisplay = document.getElementById('tempValueDisplay');
+    const recommendBtn = document.getElementById('recommendBtn');
+    const outfitTextDiv = document.getElementById('outfitText');
+    const extraDetailDiv = document.getElementById('extraDetail');
+    const weatherTagIcon = document.getElementById('weatherTagIcon');
+
+    // 更新滑块显示温度
+    function updateTempDisplay() {
+        const temp = parseInt(tempSlider.value);
+        tempValueDisplay.innerText = temp + "°C";
+        return temp;
+    }
+
+    // 根据温度获取天气描述及舒适度符号
+    function getWeatherContext(temp) {
+        if (temp <= 5) return { type: "❄️ 严寒", tip: "保暖是第一要义，羽绒服/厚毛呢大衣必备" };
+        if (temp <= 12) return { type: "🍂 冷凉", tip: "需要厚外套+毛衣/卫衣，围巾护颈" };
+        if (temp <= 20) return { type: "🌤️ 凉爽", tip: "夹克/风衣+长袖T恤，叠穿灵活" };
+        if (temp <= 28) return { type: "☀️ 温暖", tip: "单层长袖、薄衬衫、连衣裙很舒适" };
+        return { type: "🔥 炎热", tip: "透气短袖、防晒衣、短裤/长裙，注意防晒" };
+    }
+
+    // 核心推荐引擎 (景点 + 温度)
+    function generateOutfitRecommendation(spotKey, temp) {
+        const spotInfo = spotDatabase[spotKey] || spotDatabase["张家界"]; // fallback
+        const weatherCtx = getWeatherContext(temp);
+        let baseOutfit = "";
+        let accessories = "";
+        let specialNote = "";
+
+        // 根据温度和景点特色生成精细搭配
+        if (temp <= 5) {
+            baseOutfit = "🧥 厚羽绒服 + 高领毛衣 + 加绒防风裤 + 雪地靴";
+            accessories = "🧣 羊毛围巾、加绒手套、毛线帽";
+            if (spotKey === "青海湖") specialNote = "青海湖高原风寒效应明显，务必选择防风羽绒及护耳帽。";
+            else if (spotKey === "张家界") specialNote = "山区湿冷，鞋子需防滑防水，加厚羊毛袜。";
+            else specialNote = "低温环境，尽量减少皮肤裸露。";
+        } 
+        else if (temp <= 12) {
+            baseOutfit = "🧥 羊毛大衣/轻羽绒 + 针织衫 + 厚牛仔裤/灯芯绒裤";
+            accessories = "🧤 保暖围巾、针织帽";
+            if (spotKey === "丽江古城") accessories += "，搭配民族风披肩更出片✨";
+            if (spotKey === "黄山") specialNote = "黄山山顶风大，建议内搭抓绒，外层防风。";
+            else specialNote = "保暖同时兼顾活动方便。";
+        } 
+        else if (temp <= 20) {
+            baseOutfit = "🧥 风衣/牛仔外套 + 长袖T恤/薄毛衣 + 休闲长裤";
+            accessories = "🧢 棒球帽或渔夫帽、帆布鞋/运动鞋";
+            if (spotKey === "鼓浪屿") baseOutfit = "🧥 薄开衫 + 碎花裙/棉麻长裤 + 草帽，海风轻拂超浪漫";
+            if (spotKey === "张家界") accessories += "，登山杖+速干内搭更专业";
+            specialNote = "叠穿灵活，方便随时增减。";
+        } 
+        else if (temp <= 28) {
+            baseOutfit = "👕 纯棉短袖/透气衬衫 + 轻薄防晒衣 + 棉麻裤/休闲中裤";
+            accessories = "🕶️ 墨镜、遮阳帽、透气徒步鞋";
+            if (spotKey === "丽江古城") baseOutfit = "👗 民族风长裙/棉麻套装 + 防晒衫，舒适又融入古城气氛";
+            if (spotKey === "九寨沟") accessories += "，色彩鲜艳的披肩拍照更好看";
+            specialNote = "注意防晒补水和防蚊虫。";
+        } 
+        else {
+            baseOutfit = "🎽 速干短袖 + 凉感防晒衣 + 短裤/阔腿裤 + 凉鞋/透气运动鞋";
+            accessories = "🧴 防晒霜、遮阳伞、冰袖";
+            if (spotKey === "鼓浪屿") accessories += "，人字拖+大草编包度假感拉满";
+            if (spotKey === "青海湖") specialNote = "即使炎热，青海湖区域紫外线极强务必物理防晒。";
+            else specialNote = "轻薄透气材质，避免中暑。";
+        }
+
+        // 融入景点特色氛围
+        let spotVibe = spotInfo.vibe || "舒适旅行风";
+        let featuredAdvice = "";
+        if (spotKey === "张家界") featuredAdvice = "建议穿防滑登山鞋，携带折叠雨衣。";
+        else if (spotKey === "丽江古城") featuredAdvice = "石板路不好走高跟鞋，平底小白鞋最佳。";
+        else if (spotKey === "青海湖") featuredAdvice = "红色/亮色长裙或围巾在湖边拍照更惊艳。";
+        else if (spotKey === "九寨沟") featuredAdvice = "浅色系穿搭与湖水相映，轻便双肩包。";
+        else if (spotKey === "黄山") featuredAdvice = "登山杖+护膝，清晨看日出备手电。";
+        else featuredAdvice = "根据景点步行强度选择轻便好走的鞋履。";
+
+        const fullOutfit = `${baseOutfit}，搭配 ${accessories}。${specialNote ? ' ' + specialNote : ''} ${featuredAdvice}`;
+        const weatherDesc = weatherCtx.type;
+        const weatherSuggestion = weatherCtx.tip;
+        
+        return {
+            mainSuggestion: `【${weatherDesc} · ${temp}°C】 ${spotInfo.fullName} · ${spotVibe}\n✨ 穿搭公式：${fullOutfit}`,
+            shortWeatherTip: weatherSuggestion,
+            extraAccessoryTip: `${spotInfo.styleHint} | ${spotInfo.features}`
+        };
+    }
+
+    // 渲染推荐结果
+    function renderRecommendation() {
+        const selectedSpot = spotSelect.value;
+        const temp = parseInt(tempSlider.value);
+        const weatherCtx = getWeatherContext(temp);
+        weatherTagIcon.innerText = `${weatherCtx.type} ${temp}°C`;
+        
+        const recData = generateOutfitRecommendation(selectedSpot, temp);
+        outfitTextDiv.innerHTML = recData.mainSuggestion.replace(/\n/g, '<br>');
+        
+        // 展示额外的细节和景点简介小标签
+        extraDetailDiv.innerHTML = `
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content: space-between; align-items:center; width:100%;">
+                <span class="badge-weather">💡 ${recData.shortWeatherTip}</span>
+                <span class="badge-weather">🎯 ${recData.extraAccessoryTip}</span>
+            </div>
+            <div style="margin-top:12px; font-size:0.85rem; border-top:1px dashed #d9e2e8; padding-top:10px;">
+                🌟 小贴士：根据当前景点${spotDatabase[selectedSpot]?.features || "气候地貌"}，${recData.extraAccessoryTip.split('|')[0]}。
+            </div>
+        `;
+    }
+
+    // 滑块实时显示温度 + 可选动态自动刷新推荐（但用户主动点击按钮更符合直觉，不过也可加监听实时，但尊重需求：推荐按钮驱动）
+    // 但是为更好的交互，滑块变化时同步显示温度，但不自动推荐，等待按钮。仍符合要求: 推荐按钮控制结果区。
+    tempSlider.addEventListener('input', () => {
+        updateTempDisplay();
+        // 可以实时改变天气标签，保持显示当前温度对应的图标（预览），但不主动刷新完整推荐，等待点击按钮结果更新。
+        const temp = parseInt(tempSlider.value);
+        const weatherCtx = getWeatherContext(temp);
+        weatherTagIcon.innerText = `${weatherCtx.type} ${temp}°C`; // 临时更新图标但未执行完整推荐逻辑，不覆盖结果区？为了体验，可以让结果区半提示，但不强制，保持按钮刷新。
+        // 但是优雅起见，按钮再更新详细结果。避免额外覆盖。
+    });
+
+    // 推荐按钮点击事件
+    recommendBtn.addEventListener('click', () => {
+        renderRecommendation();
+    });
+
+    // 页面初次加载自动执行一次推荐，展示默认22度 + 张家界搭配
+    window.addEventListener('DOMContentLoaded', () => {
+        updateTempDisplay();
+        // 初始化景点下拉框默认为张家界（第一个option）
+        if(spotSelect.value === "") spotSelect.value = "张家界";
+        renderRecommendation();
+    });
+
+    // 可选: 当下拉框变化时配合天气可清空? 仍然靠按钮。但用户期望点按钮再出，尊重需求。 
+    // 另外为了增加体验，在下拉框变更时加一个提示，但无伤大雅
+    spotSelect.addEventListener('change', () => {
+        // 但不自动刷新推荐，仅显示已选择，符合需求，用户点击推荐即基于最新下拉
+        const temp = parseInt(tempSlider.value);
+        const weatherCtx = getWeatherContext(temp);
+        weatherTagIcon.innerText = `${weatherCtx.type} ${temp}°C`;
+        // 不强刷结果，只是保留上次结果，但显示一个轻柔提示，可清空可选？不用，用户点击推荐会更新。
+        outfitTextDiv.innerHTML = `✨ 已选择「${spotSelect.options[spotSelect.selectedIndex]?.text}」，点击「智能推荐穿搭」获取精准搭配～`;
+        extraDetailDiv.innerHTML = `<span class="badge-weather">🌱 调整好温度后，点推荐按钮获取专属搭配</span>`;
+    });
+</script>
+</body>
+</html>
